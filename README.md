@@ -49,3 +49,27 @@ Import fixture.csv with rev as text. Use formulas.txt for the three output field
 
 ## Chapter 9
 cpt.py uses numpy seed 603, split seed 39 and six folds. base.csv and shifted.csv hold 1,800 rows in identical order. cpt.csv duplicates base for convenience. Per-block shifts are [0, 2, -1, 3, -2, 1] MPa. Each prediction file has one label per source row, no header. scores.txt contains the original matrices (true rows, predicted columns) and fold scores. The shifted stress test was added after seeing the base case. No field calibration or project performance is implied.
+
+## R7 • Field labs A–F
+The first experiment (Lab A) is preserved above. For Labs B, C and E the second series contains **240 additional API responses** on 30 synthetic images. Lab D extends Chapter 9 with offline spatial diagnostics. Lab F audits measurement and cost.
+
+Create an isolated environment with Python 3.12. On a Unix shell use `python -m venv .venv` followed by `source .venv/bin/activate`. In Windows PowerShell use `python -m venv .venv` and then `.\.venv\Scripts\Activate.ps1`. Install requirements as above. Work on a copy. No credentials are required for these checks.
+
+    python score.py
+    python score_vision.py
+    python evaluate.py
+    python image_audit.py
+    python retrieval.py
+    python check_cpt.py
+    python diagnose.py
+    python replication.py
+    python verify_labs.py
+
+* specimens/ contains every submitted PNG. specimens.py generates the fixtures from inputs/page and key.json. Regeneration requires Liberation Mono regular and bold installed. Use the archived images for scoring. Font, image encoder or platform differences can change the hashes. The projective view is simulated. The pen strokes use handmade paths. These are not field photographs or actual handwriting.
+* trials.py imports the original prompt and dated models from vision.py. One image per call, high detail, temperature zero, no reasoning effort, 400 output token limit. Schedule seed 702, six concurrent workers, two repeats, two prompts per model. Prompt 1 appends guidance to prompt 0. These short tests are exploratory. The materials are synthetic and the test designers knew the cases.
+* responses.jsonl contains exact message strings plus input hash, job, model, usage, timestamp, finish state and client elapsed seconds. evaluate.py checks job membership and image digests. The initial strict validation encountered IDs such as 506. After inspection we retained every reply and scored malformed ID strings as raw errors. Other schema violations halt this diagnostic. The first trial's strict scorer is unchanged. No answer was resampled to replace a failure.
+* field_audit.csv has 2,592 slots. match = supported value, hold = appropriate null, wrong = conflict with a known value, omission = null despite an available target, unsupported = non-null where the evidence required a hold. The covered cell is deliberately scored against null. Required and observed values use JSON spelling. trial_summary.csv gives field and whole-response totals. Times cover the HTTP exchange and decoding only. Cost uses the historical uncached prices in vision.py. Percentile 95 uses the nearest rank.
+* optical.json saves 40 local OCR readings. image_audit.py rescales none of the template windows and uses the page parser on every variant. To regenerate TSVs in raw/ with Tesseract 5.5.0 use `python image_audit.py --ocr`. The hidden slot is excluded from N. All scores are by physical position even for unresolved IDs.
+* retrieval.py uses the lines defined in specimens.py, with a short normalized note label, in separate three-document indices. Default word TF-IDF with L2 normalization. The two-stage search test is offline. The 48 packet calls each saw the entire image, without a search step.
+* diagnose.py rebuilds all 1,800 shifted out-of-block predictions, compares feature subsets, counts votes and enumerates 61 possible single-contact cuts per hole, including endpoints. Indices start at zero. For internal cuts, first positive depth is 0.2 times (index + 1) meters. replication.py pairs base and shifted draws for 40 seeds and reports fractional balanced accuracy. These follow-up analyses were chosen after inspecting Chapter 9. They assess the simulation only.
+* Optional **paid** rerun on a separate copy with an empty runs7 directory and an externally supplied OPENAI_API_KEY: first check prices and model availability, then run `python trials.py --run` and `python evaluate.py --local`. This replaces the second archive on that copy. Rescore with image_audit.py. Never commit your credentials. verify_labs.py tests the published evidence and will intentionally flag changed results.

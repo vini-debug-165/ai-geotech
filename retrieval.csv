@@ -1,0 +1,7 @@
+packet,first,second,third,top1,filtered,key
+A,P2 0.7248,P1 0.4709,Note 0.1730,P2,P2,P2
+B,P1 0.5425,P2 0.4036,Note 0.2034,hold,hold,hold
+C,P2 0.5197,P1 0.5197,Note 0.1615,hold,hold,hold
+D,P1 0.6968,P2 0.6968,Note 0.1874,P1,hold,hold
+E,P1 0.5980,P2 0.4590,Note 0.2561,hold,hold,hold
+F,P1 0.7481,P2 0.3025,Note 0.1678,P1,P1,P1
