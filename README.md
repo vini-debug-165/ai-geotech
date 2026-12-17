@@ -1,11 +1,12 @@
 # AI in Geotechnical Engineering
 ## Companion for the illustrated edition
-All data are synthetic. No paid endpoint or credentials are required. The OCR experiment uses one local engine under two segmentation settings. The blind test with multiple vision models is a proposed extension only.
+All data are synthetic. Rescore the archived OCR and vision outputs offline, without credentials. Only an optional new vision run requires funded API access.
 
 Use Python 3.12. Run the following commands from the directory containing this file in a clean virtual environment.
 
     python -m pip install -r requirements.txt
     python score.py
+    python score_vision.py
     python fixture.py
     python check_cpt.py
 
@@ -25,6 +26,23 @@ Seed 3927 generates four separate three-row logs and an intentionally fragile po
 Run ocr.py in a copy containing only inputs/ and the script to isolate it from key.json. It receives no reference values. It rasterizes each PDF at 120, 140, ..., 300 dpi, shuffles the jobs with seed 3927 and runs PSM 6 and 11 with one OpenMP thread per job. raw/ stores unedited TSV; ocr.json contains the raster hashes and parsed records. The parser uses word center coordinates in PDF points measured down from the top. It requires one token per cell or three values per list. Unresolved slots remain null. A numeric match alone does not authorize a release.
 
 score.py generates schema.json and metrics.csv. Each field has 120 expected cells per mode and condition. Wrong and abstained rates both use all expected cells. N is b2+b3 when available, scored separately. Scores use physical slots, including when identifiers are absent. Error and abstention totals in the book describe the OCR plus parser. Positional control totals are printed separately.
+
+### Blind vision trial and matched OCR
+The book compares two distinct experiments. The resolution sweep above tests raster sensitivity. The fixed-image trial tests repeated model calls. After the sweep, a supplemental Tesseract run used the very same PNG bytes as the vision models (matched_ocr.py, matched_ocr.json, raw/*-144-*.tsv). Run python matched_ocr.py to repeat that baseline.
+
+GPT-5.4 (2026-03-05) and GPT-5.4 mini (2026-03-17) each received one PNG per fresh request, high detail, temperature 0, reasoning effort none, JSON object mode, 400 completion tokens maximum. See vision.py for the exact user prompt. No key, filenames, examples, context from other responses or instruction to pair by position were supplied. A letter identifying each log remains printed on the sheet. The first successful call for each model was retained as its pilot. A pre-funding rejection returned no answer and contributes no observations. Job labels use seed 3927 for scheduling, with concurrent calls. Trial numbers identify replicates, not clock order.
+
+Four logs × three presentations × ten trials × two models = 240 responses. Within A and B the ordered and stream PNGs are byte-identical, giving ten unique images across twelve slots. Compare C and D to isolate damage. The answer key is the original log. A faithful transcription can still be wrong against that key. Repeats measure stability on four small, synthetic examples. They do not establish field accuracy.
+
+vision_answers.jsonl preserves each original model answer string with job, usage and image metadata. score_vision.py checks membership, completeness, hashes, finish state, schema and row count. Every archived answer passed. A malformed future response stops the audit for inspection rather than silently reducing a denominator. In vision_metrics.csv, each model has 600 direct cells per presentation (120 per field), versus 60 for each matched OCR setting (12 per field). The N rows use b2 + b3, calculated offline. They are excluded from all-field totals. Null and error rates use all expected slots.
+
+To repeat the paid trial, use a fresh copy with no vision_runs directory. Set OPENAI_API_KEY outside this folder. Review current prices and model availability before running. The local budget ledger uses historical price assumptions and is not a provider spending limit.
+
+    python vision.py --run --pilot
+    python vision.py --run
+    python score_vision.py --local
+
+The last command replaces the archive and metrics in your working copy after validation. Keep the originals for comparison. A clean rescore uses python score_vision.py alone. Model outputs can vary at temperature zero.
 
 ## Chapter 4
 Import fixture.csv with rev as text. Use formulas.txt for the three output fields. NULL denotes unavailable data. fixture.py checks the stipulated exercise rules.
