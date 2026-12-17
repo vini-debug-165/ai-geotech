@@ -1,0 +1,53 @@
+{
+  "type": "array",
+  "minItems": 3,
+  "maxItems": 3,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "sample",
+      "top_ft",
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "properties": {
+      "sample": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^S[0-9]{2}$"
+      },
+      "top_ft": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "b1": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "b2": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "b3": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      }
+    }
+  }
+}
